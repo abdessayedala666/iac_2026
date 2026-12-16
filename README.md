@@ -1,4 +1,4 @@
-# Déploiement
+# Déploiement de l'application de vote
 
 Toutes les commandes se lancent depuis la racine du dépôt, dans un terminal bash (Linux ou WSL).
 
