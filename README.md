@@ -117,8 +117,8 @@ Faire d'abord les étapes **2.1 à 2.4**. Il faut aussi une clé SSH `~/.ssh/id_
 sudo apt update && sudo apt install -y ansible
 ansible-galaxy collection install -r ansible/requirements.yml
 
-# vider le cluster si l'application de la partie 2 est déployée
-kubectl delete -f k8s-only/seed/ -f k8s-hybrid/ -f k8s-only/ --ignore-not-found
+# si la partie 2 est déployée : supprimer le seed et k8s-only
+kubectl delete -f k8s-only/seed/ -f k8s-only/ --ignore-not-found
 ```
 
 ### 3.2 VM et pare-feu
