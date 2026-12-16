@@ -1,4 +1,3 @@
-# No Service: the worker only connects out to redis and db
 apiVersion: apps/v1
 kind: Deployment
 metadata:

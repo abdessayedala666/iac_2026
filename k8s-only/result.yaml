@@ -26,7 +26,6 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 10
 ---
-# Public (LoadBalancer): gets an external IP
 apiVersion: v1
 kind: Service
 metadata:

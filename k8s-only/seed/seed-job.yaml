@@ -1,4 +1,3 @@
-# Run AFTER the app is up: sends 3000 votes to the vote Service, once
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -6,13 +5,13 @@ metadata:
   labels:
     app: seed
 spec:
-  backoffLimit: 0           # do not retry if it fails
+  backoffLimit: 0
   template:
     metadata:
       labels:
         app: seed
     spec:
-      restartPolicy: Never  # do not restart the container
+      restartPolicy: Never
       containers:
         - name: seed
           image: europe-west9-docker.pkg.dev/project-53a59895-0ed0-4188-8c2/voting-image/seed-data:latest

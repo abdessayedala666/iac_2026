@@ -1,4 +1,3 @@
-# variables (again in every new terminal)
 cd ~/projects/project
 export PROJECT_ID=$(gcloud config get-value project)
 export REGION=europe-west9
@@ -6,68 +5,43 @@ export ZONE=europe-west9-a
 export CLUSTER=voting-cluster
 export REGISTRY=$REGION-docker.pkg.dev/$PROJECT_ID/voting-image
 
-# START: the cluster exists and is EMPTY (no app deployed)
 kubectl get nodes
-kubectl get deploy        # "No resources found"
-# not empty? clean it first:
-# kubectl delete -f k8s-only/seed/ -f k8s-hybrid/ -f k8s-only/ --ignore-not-found
+kubectl get deploy
 
-# Ansible is already installed on this machine. On another one:
-# sudo apt update && sudo apt install -y ansible
-# ansible-galaxy collection install -r ansible/requirements.yml
-
-# create the VM
 gcloud compute instances create db-1 \
   --zone $ZONE --machine-type e2-small \
   --image-family debian-12 --image-project debian-cloud \
   --tags postgres \
   --metadata ssh-keys="ansible:$(cat ~/.ssh/id_ed25519.pub)"
 
-# firewall: port 5432 only for the pods and my IP
 POD_RANGE=$(gcloud container clusters describe $CLUSTER --zone $ZONE --format="value(clusterIpv4Cidr)")
 MY_IP=$(curl -4 -s --noproxy '*' ifconfig.me)
 gcloud compute firewall-rules create allow-postgres \
   --network default --allow tcp:5432 \
   --source-ranges "$POD_RANGE,$MY_IP/32" --target-tags postgres
 
-# put the VM's IPs in the files
 DB_EXT=$(gcloud compute instances describe db-1 --zone $ZONE --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
 DB_INT=$(gcloud compute instances describe db-1 --zone $ZONE --format="value(networkInterfaces[0].networkIP)")
 echo "external=$DB_EXT internal=$DB_INT"
 sed -i "s/ansible_host=.*/ansible_host=$DB_EXT/" ansible/inventories/hosts.ini
 sed -i -E "s/(- \")[0-9.]+(\")/\1$DB_INT\2/" k8s-hybrid/db.yaml
 
-# configure PostgreSQL (wait ~30 s after creating the VM)
 cd ansible
 ansible dbservers -m ping
 ansible-playbook postgresql.yml
 cd ..
 
-# deploy the whole hybrid app (no db pod: the Service "db" points to the VM)
 kubectl apply -f k8s-hybrid/
 
-# wait for 6 pods Running: redis, vote x3, result, worker (no db pod), then Ctrl+C
 kubectl get pods -w
 
-# public IPs of vote and result
 kubectl get svc vote result
 
-# send the votes
 kubectl delete job seed --ignore-not-found
 kubectl apply -f k8s-only/seed/
 
-# results page empty after 1 min?
-# kubectl rollout restart deploy/result
-
-# count the votes on the VM
 cd ansible
 ansible dbservers -b --become-user postgres -a "psql -d voting_db -c 'SELECT vote, COUNT(*) FROM votes GROUP BY vote;'"
 
-# backup to ansible/backups/
 ansible-playbook backup.yml
 cd ..
-
-# delete (after the demo)
-# kubectl delete -f k8s-only/seed/ -f k8s-hybrid/ -f k8s-only/ --ignore-not-found
-# gcloud compute instances delete db-1 --zone $ZONE
-# gcloud compute firewall-rules delete allow-postgres

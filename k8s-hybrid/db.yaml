@@ -1,5 +1,3 @@
-# The database runs on a dedicated VM: the "db" Service has no selector (no pods),
-# its address comes from the EndpointSlice below.
 apiVersion: v1
 kind: Service
 metadata:
@@ -18,10 +16,10 @@ kind: EndpointSlice
 metadata:
   name: db
   labels:
-    kubernetes.io/service-name: db   # links this EndpointSlice to the "db" Service
+    kubernetes.io/service-name: db
 addressType: IPv4
 ports:
   - port: 5432
 endpoints:
   - addresses:
-      - "10.200.0.22"   # internal IP of the VM db-1 (gcloud compute instances list)
+      - "10.200.0.22"

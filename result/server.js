@@ -17,7 +17,6 @@ io.on('connection', function (socket) {
   });
 });
 
-// Database credentials come from environment variables (defaults = old values)
 var pool = new Pool({
   host: 'db',
   user: process.env.DB_USER || 'postgres',
