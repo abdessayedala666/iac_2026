@@ -27,11 +27,7 @@ docker compose ps -a        # tout est "Up", sauf seed : "Exited (0)"
 
 ### 2.1 Préparer Google Cloud (une seule fois)
 
-Dans la console web :
-
-1. Se connecter sur https://console.cloud.google.com avec un compte Google.
-2. Créer un projet : https://console.cloud.google.com/projectcreate. Noter son **ID** (pas son nom).
-3. Activer la facturation du projet : https://console.cloud.google.com/billing/linkedaccount
+Créer un projet sur https://console.cloud.google.com et garder son **ID**.
 
 Installer `gcloud`, `kubectl` et le plugin GKE (Debian, Ubuntu ou WSL) :
 
