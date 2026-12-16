@@ -21,18 +21,6 @@ docker compose ps -a        # tout est "Up", sauf seed : "Exited (0)"
 - Vote : http://localhost:8000
 - Résultats : http://localhost:4000
 
-Compter les votes (2000 `a` et 1000 `b` au premier lancement) :
-
-```bash
-docker compose exec db psql -U postgres -c "SELECT vote, COUNT(*) FROM votes GROUP BY vote;"
-```
-
-Arrêter et supprimer les votes :
-
-```bash
-docker compose down -v
-```
-
 ---
 
 ## 2. Kubernetes
