@@ -1,6 +1,5 @@
 services:
 
-  # Front-end services 
 
   vote:
     build: ./vote
@@ -57,7 +56,6 @@ services:
     networks:
       - front-tier
 
-  # ---------- Back-end services ----------
 
   worker:
     build: ./worker

@@ -6,11 +6,15 @@ export ZONE=europe-west9-a
 export CLUSTER=voting-cluster
 export REGISTRY=$REGION-docker.pkg.dev/$PROJECT_ID/voting-image
 
-# START: the app of 2_k8s.txt is running
+# START: the cluster exists and is EMPTY (no app deployed)
+kubectl get nodes
+kubectl get deploy        # "No resources found"
+# not empty? clean it first:
+# kubectl delete -f k8s-only/seed/ -f k8s-hybrid/ -f k8s-only/ --ignore-not-found
 
-# install Ansible (once)
-sudo apt update && sudo apt install -y ansible
-ansible-galaxy collection install -r ansible/requirements.yml
+# Ansible is already installed on this machine. On another one:
+# sudo apt update && sudo apt install -y ansible
+# ansible-galaxy collection install -r ansible/requirements.yml
 
 # create the VM
 gcloud compute instances create db-1 \
@@ -39,15 +43,21 @@ ansible dbservers -m ping
 ansible-playbook postgresql.yml
 cd ..
 
-# switch Kubernetes to the VM (Ctrl+C to leave -w)
-kubectl delete deployment db
-kubectl delete pvc db-data
+# deploy the whole hybrid app (no db pod: the Service "db" points to the VM)
 kubectl apply -f k8s-hybrid/
+
+# wait for 6 pods Running: redis, vote x3, result, worker (no db pod), then Ctrl+C
 kubectl get pods -w
 
-# send the votes again
+# public IPs of vote and result
+kubectl get svc vote result
+
+# send the votes
 kubectl delete job seed --ignore-not-found
 kubectl apply -f k8s-only/seed/
+
+# results page empty after 1 min?
+# kubectl rollout restart deploy/result
 
 # count the votes on the VM
 cd ansible
@@ -58,5 +68,6 @@ ansible-playbook backup.yml
 cd ..
 
 # delete (after the demo)
+# kubectl delete -f k8s-only/seed/ -f k8s-hybrid/ -f k8s-only/ --ignore-not-found
 # gcloud compute instances delete db-1 --zone $ZONE
 # gcloud compute firewall-rules delete allow-postgres
